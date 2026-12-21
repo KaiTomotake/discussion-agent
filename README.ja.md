@@ -71,7 +71,7 @@ gh workflow run discussion-comment.yml --repo OWNER/REPO -f discussion_number=<�
              ignored_senders: account-a # Aのログイン名
    ```
 
-4. [`examples/discussion-comment.yml`](examples/discussion-comment.yml)を`.github/workflows/discussion-comment.yml`にコピーします。
+4. [`discussion-comment.yml`](discussion-comment.yml)を`.github/workflows/discussion-comment.yml`にコピーします。
 5. 2つのファイルをデフォルトブランチにpushします。
 
 ## 入力
