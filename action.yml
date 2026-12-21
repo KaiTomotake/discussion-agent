@@ -1,0 +1,66 @@
+name: Discussion Agent
+description: AI replies to GitHub Discussions and opens issues or pull requests when needed.
+
+branding:
+  icon: message-circle
+  color: blue
+
+inputs:
+  routine_fire_url:
+    description: Fire URL of the API trigger of the Claude Code scheduled task.
+    required: true
+  routine_token:
+    description: Token of the API trigger. Pass it from a secret, such as secrets.ROUTINE_TOKEN.
+    required: true
+  ignored_senders:
+    description: Comma-separated logins whose events are ignored, such as your automation account.
+    required: false
+    default: ""
+  allowed_associations:
+    description: >-
+      Comma-separated author associations (OWNER, MEMBER, COLLABORATOR, CONTRIBUTOR,
+      FIRST_TIME_CONTRIBUTOR, FIRST_TIMER, NONE) whose posts fire the task. Empty allows everyone.
+    required: false
+    default: ""
+  max_attempts:
+    description: Maximum number of attempts to fire the task.
+    required: false
+    default: "6"
+  backoff_base_seconds:
+    description: Seconds to wait before the first retry. Doubled on each retry.
+    required: false
+    default: "5"
+  backoff_max_seconds:
+    description: Maximum seconds to wait between retries. The action fails if Retry-After asks for longer.
+    required: false
+    default: "300"
+  request_timeout_seconds:
+    description: Seconds to wait for a response from the API.
+    required: false
+    default: "30"
+  retry_uncertain:
+    description: Also retry when the request may already have reached the API. May start duplicate sessions.
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Fire the task
+      shell: bash
+      env:
+        ROUTINE_FIRE_URL: ${{ inputs.routine_fire_url }}
+        ROUTINE_TOKEN: ${{ inputs.routine_token }}
+        IGNORED_SENDERS: ${{ inputs.ignored_senders }}
+        ALLOWED_ASSOCIATIONS: ${{ inputs.allowed_associations }}
+        MAX_ATTEMPTS: ${{ inputs.max_attempts }}
+        BACKOFF_BASE_SECONDS: ${{ inputs.backoff_base_seconds }}
+        BACKOFF_MAX_SECONDS: ${{ inputs.backoff_max_seconds }}
+        REQUEST_TIMEOUT_SECONDS: ${{ inputs.request_timeout_seconds }}
+        RETRY_UNCERTAIN: ${{ inputs.retry_uncertain }}
+      run: |
+        if ! command -v python3 >/dev/null; then
+          echo "::error::python3 is not installed on the runner"
+          exit 1
+        fi
+        python3 "$GITHUB_ACTION_PATH/scripts/discussion_agent.py"
